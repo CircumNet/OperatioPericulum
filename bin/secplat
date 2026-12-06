@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+ROOT="$(cd "$(dirname "$SELF")/.." && pwd)"
+
+# Ensure venv is active
+if [ -f "$ROOT/.venv/bin/activate" ]; then
+    source "$ROOT/.venv/bin/activate"
+fi
+
+cmd="${1:-help}"; shift || true
+
+case "$cmd" in
+  scan)         exec python3 "$ROOT/py/main.py" scan "$@" ;;
+  parse)        exec python3 "$ROOT/py/main.py" parse "$@" ;;
+  report)       exec python3 "$ROOT/py/main.py" report "$@" ;;
+  doc)          exec python3 "$ROOT/py/main.py" doc "$@" ;;
+  plugin)       exec python3 "$ROOT/py/main.py" plugin "$@" ;;
+  signum)       exec python3 "$ROOT/py/main.py" signum "$@" ;;
+  wallet-audit) exec python3 "$ROOT/py/main.py" wallet-audit "$@" ;;
+  version)      echo "OperatioPericulum v0.3.0" ;;
+  help|--help|-h)
+    cat <<'H'
+OperatioPericulum — hybrid cybersecurity platform
+
+  secplat scan <host> [--ports 1-1024]     Go: port scan
+  secplat parse <file>                     Rust: safe JSON/IOC/AD Log parsing
+  secplat wallet-audit <0x...>             Python: check Web3 approvals (AngelX defense)
+  secplat signum --stage 1|2               Python: Kali365 phishing simulation
+  secplat plugin <name> [--file <path>]    Node: plugin runner (detection rules)
+  secplat doc add|list|export              Python: knowledge base
+  secplat report                           Python: generate HTML report
+  secplat version                          Show version
+H
+    ;;
+  *) echo "unknown command: $cmd" >&2; exit 2 ;;
+esac
